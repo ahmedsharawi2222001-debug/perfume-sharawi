@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>المنتجات</h2>
+<p><a class="btn" href="{{ url_for('admin_product') }}">+ إضافة منتج</a></p>
+<div class="scroll"><table>
+<tr><th>رقم المنتج</th><th>الاسم</th><th>النوع</th><th>الحجم</th><th>السعر الأساسي</th><th>المخزون</th><th>الظهور</th><th></th></tr>
+{% for p in products %}<tr><td><bdi dir="ltr">{{ p.sku }}</bdi></td><td>{{ p.name }}</td><td>{{ p.type }}</td><td>{{ p.size }}</td><td>{{ p.price|money }}</td><td>{{ p.stock }}</td><td>{{ 'ظاهر' if p.active else 'مخفي' }}</td><td><a href="{{ url_for('admin_product', pid=p.id) }}">تعديل</a></td></tr>{% endfor %}
+</table></div>
+{% endblock %}

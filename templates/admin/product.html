@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="panel narrow">
+  <h2>{{ 'تعديل منتج' if p else 'إضافة منتج' }}</h2>
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  <label>رقم المنتج<input name="sku" dir="ltr" required value="{{ f.sku }}"></label>
+  <label>الاسم<input name="name" required value="{{ f.name }}"></label>
+  <label>النوع<input name="type" required value="{{ f.type }}" placeholder="شرقي، مسك، زهري..."></label>
+  <label>الحجم<input name="size" required value="{{ f.size }}" placeholder="100 مل"></label>
+  <label>الوصف<textarea name="description" rows="2">{{ f.description }}</textarea></label>
+  <label>سعر الجملة الأساسي للقطعة (ج.م)<input type="number" step="0.01" min="0.01" name="price" required value="{{ f.price }}"></label>
+  <label>أسعار الكميات — كل سطر: الكمية ثم السعر<textarea name="tiers" rows="3" dir="ltr" placeholder="24 220&#10;72 200">{{ f.tiers }}</textarea></label>
+  <label>المخزون (قطعة)<input type="number" min="0" name="stock" value="{{ f.stock }}"></label>
+  <label>أقل كمية للشراء من هذا الصنف<input type="number" min="1" name="min_qty" value="{{ f.min_qty }}"></label>
+  <label>صورة المنتج (JPG / PNG / WEBP حتى 3MB)<input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>
+  {% if f.image %}<img class="thumb" src="{{ url_for('static', filename=f.image) }}" alt="الصورة الحالية">{% endif %}
+  <label class="check"><input type="checkbox" name="active" {{ 'checked' if f.active }}> ظاهر في الكتالوج</label>
+  <button class="btn">حفظ</button>
+</form>
+{% endblock %}

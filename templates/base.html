@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}دار العطور للجملة{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{{ 'admin' if request.path.startswith('/admin') else 'store' }}">
+<header>
+  <a class="brand" href="{{ url_for('catalog') }}">دار العطور <small>للجملة</small></a>
+  <nav>
+  {% if user and user.role=='admin' %}
+    <a href="{{ url_for('admin_home') }}">الرئيسية</a>
+    <a href="{{ url_for('admin_orders') }}">الطلبات</a>
+    <a href="{{ url_for('admin_products') }}">المنتجات</a>
+    <a href="{{ url_for('admin_customers') }}">المحلات</a>
+    <a href="{{ url_for('admin_settings') }}">الإعدادات</a>
+    <a href="{{ url_for('catalog') }}">المتجر</a>
+  {% else %}
+    <a href="{{ url_for('catalog') }}">الكتالوج</a>
+    {% if user %}
+      {% if user.status=='approved' %}<a href="{{ url_for('cart') }}">السلة <b class="badge">{{ cart_count }}</b></a>{% endif %}
+      <a href="{{ url_for('my_orders') }}">مشترياتي</a>
+    {% else %}
+      <a href="{{ url_for('login') }}">دخول</a><a href="{{ url_for('register') }}">تسجيل محل</a>
+    {% endif %}
+  {% endif %}
+  {% if user %}<form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><button class="link">خروج</button></form>{% endif %}
+  </nav>
+</header>
+<main>
+  {% for cat,msg in get_flashed_messages(with_categories=true) %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+  {% if user and user.role=='shop' and user.status!='approved' %}
+    <div class="flash warn">حالة حسابك: {{ USER_STATUS[user.status] }}. الأسعار والطلب متاحة للمحلات المعتمدة فقط.</div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer><span class="brand">دار العطور</span><p>البيع بالجملة لأصحاب محلات العطور في مصر</p></footer>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

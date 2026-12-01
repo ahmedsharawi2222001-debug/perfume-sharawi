@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% from "macros.html" import orders_table %}
+{% block content %}
+<h2>سجل مشترياتي</h2>
+<p class="muted">{{ orders|length }} طلب · إجمالي المشتريات (بدون الملغي) {{ spent|money }}</p>
+{{ orders_table(orders, STATUS) }}
+{% endblock %}

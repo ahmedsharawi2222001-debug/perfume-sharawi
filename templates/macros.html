@@ -1,0 +1,7 @@
+{% macro status(s, labels) %}<span class="st st-{{ s }}">{{ labels[s] }}</span>{% endmacro %}
+{% macro orders_table(orders, labels, show_shop=false) %}
+{% if orders %}<div class="scroll"><table>
+<tr><th>رقم الطلب</th>{% if show_shop %}<th>المحل</th>{% endif %}<th>التاريخ</th><th>الإجمالي</th><th>الحالة</th><th></th></tr>
+{% for o in orders %}<tr><td>#{{ o.id }}</td>{% if show_shop %}<td>{{ o.shop_name }}</td>{% endif %}<td>{{ o.created_at|localtime }}</td><td>{{ o.total|money }}</td><td>{{ status(o.status, labels) }}</td><td><a href="{{ url_for('order_view', oid=o.id) }}">عرض</a></td></tr>{% endfor %}
+</table></div>{% else %}<p class="muted">لا توجد طلبات بعد.</p>{% endif %}
+{% endmacro %}

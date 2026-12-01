@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "macros.html" import status %}
+{% block content %}
+<h2>طلب #{{ o.id }} {{ status(o.status, STATUS) }}</h2>
+<div class="panel">
+  <p><b>{{ o.shop_name }}</b> — {{ o.owner_name }} — <bdi dir="ltr">{{ o.phone }}</bdi></p>
+  <p>التسليم: {{ o.address }}</p>
+  {% if o.notes %}<p>ملاحظات: {{ o.notes }}</p>{% endif %}
+</div>
+<div class="scroll"><table>
+  <tr><th>رقم المنتج</th><th>الصنف</th><th>الكمية</th><th>سعر القطعة</th><th>الإجمالي</th></tr>
+  {% for i in items %}<tr><td><bdi dir="ltr">{{ i.sku }}</bdi></td><td>{{ i.name }} ({{ i.size }})</td><td>{{ i.qty }}</td><td>{{ i.unit_price|money }}</td><td>{{ (i.unit_price*i.qty)|money }}</td></tr>{% endfor %}
+</table></div>
+<p class="price">الإجمالي: {{ o.total|money }}</p>
+<h3>متابعة الطلب</h3>
+<ul>{% for h in history %}<li>{{ STATUS[h.status] }} — {{ h.at|localtime }}</li>{% endfor %}</ul>
+{% if user.role=='admin' %}
+  <div class="actions">{% for s in next_states %}
+    <form method="post" action="{{ url_for('admin_order_status', oid=o.id) }}" {% if s=='cancelled' %}onsubmit="return confirm('تأكيد إلغاء الطلب؟')"{% endif %}>
+      <input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="status" value="{{ s }}">
+      <button class="btn {{ 'ghost' if s=='cancelled' }}">تحويل إلى: {{ STATUS[s] }}</button>
+    </form>{% endfor %}
+    <button class="btn ghost" onclick="print()">طباعة</button>
+  </div>
+{% elif user.status=='approved' %}
+  <form method="post" action="{{ url_for('reorder', oid=o.id) }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><button class="btn">إعادة نفس الطلب</button></form>
+{% endif %}
+{% endblock %}

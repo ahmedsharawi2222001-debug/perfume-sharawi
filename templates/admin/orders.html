@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% from "macros.html" import orders_table %}
+{% block content %}
+<h2>الطلبات</h2>
+<div class="chips"><a href="{{ url_for('admin_orders') }}" class="{{ 'on' if not st }}">الكل</a>{% for k,v in STATUS.items() %}<a href="{{ url_for('admin_orders', status=k) }}" class="{{ 'on' if st==k }}">{{ v }}</a>{% endfor %}</div>
+{{ orders_table(orders, STATUS, true) }}
+{% endblock %}

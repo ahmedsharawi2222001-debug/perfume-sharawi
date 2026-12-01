@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="post" class="panel narrow">
+  <h2>تسجيل محل جديد</h2>
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  <label>اسم صاحب المحل<input name="owner_name" required value="{{ request.form.owner_name }}"></label>
+  <label>اسم المحل<input name="shop_name" required value="{{ request.form.shop_name }}"></label>
+  <label>رقم الموبايل<input name="phone" required inputmode="numeric" maxlength="11" dir="ltr" placeholder="01XXXXXXXXX" value="{{ request.form.phone }}"></label>
+  <label>المحافظة<select name="governorate" required>{% for gov in governorates %}<option {{ 'selected' if gov==request.form.governorate }}>{{ gov }}</option>{% endfor %}</select></label>
+  <label>عنوان المحل<input name="address" required value="{{ request.form.address }}"></label>
+  <label>كلمة المرور (8 أحرف على الأقل)<input type="password" name="password" minlength="8" required></label>
+  <button class="btn">إرسال طلب التسجيل</button>
+</form>
+{% endblock %}

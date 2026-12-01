@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "macros.html" import orders_table %}
+{% block content %}
+<h2>لوحة الإدارة</h2>
+<div class="stats">
+  <a href="{{ url_for('admin_orders', status='new') }}"><b>{{ new_orders }}</b>طلبات جديدة</a>
+  <a href="{{ url_for('admin_customers') }}"><b>{{ pending }}</b>محلات بانتظار الاعتماد</a>
+  <a href="#low"><b>{{ low|length }}</b>أصناف مخزونها منخفض</a>
+  <a href="{{ url_for('admin_orders', status='delivered') }}"><b>{{ sales|money }}</b>مبيعات مسلّمة</a>
+</div>
+<p><a class="btn" href="{{ url_for('admin_product') }}">+ إضافة منتج</a></p>
+<h3>أحدث الطلبات</h3>
+{{ orders_table(orders, STATUS, true) }}
+<h3 id="low">مخزون منخفض (20 قطعة أو أقل)</h3>
+<ul>{% for p in low %}<li><a href="{{ url_for('admin_product', pid=p.id) }}">{{ p.name }} {{ p.size }}</a>: {{ p.stock }} قطعة</li>{% else %}<li class="muted">لا يوجد.</li>{% endfor %}</ul>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="post" class="panel narrow">
+  <h2>إعدادات الطلب</h2>
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  <label>الحد الأدنى لقيمة الطلب (ج.م)<input type="number" step="0.01" min="0" name="min_order" value="{{ min_order|pounds }}"></label>
+  <label>الحد الأدنى لعدد القطع<input type="number" min="0" name="min_pieces" value="{{ min_pieces }}"></label>
+  <button class="btn">حفظ</button>
+</form>
+{% endblock %}

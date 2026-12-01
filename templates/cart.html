@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>سلة المشتريات</h2>
+{% if not s.lines %}<p class="muted">السلة فارغة. <a href="{{ url_for('catalog') }}">تصفح الكتالوج</a></p>{% else %}
+<form method="post">
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  <button name="action" value="update" class="hidden-default" tabindex="-1" aria-hidden="true"></button>
+  <div class="scroll"><table>
+    <tr><th>الصنف</th><th>الكمية</th><th>سعر القطعة</th><th>الإجمالي</th><th></th></tr>
+    {% for l in s.lines %}<tr>
+      {% if l.missing %}<td colspan="4">صنف غير متاح<input type="hidden" name="qty_{{ l.id }}" value="{{ l.qty }}"></td>
+      {% else %}<td>{{ l.product.name }}<br><small class="muted">{{ l.product.size }}</small></td>
+      <td><input class="qty" type="number" name="qty_{{ l.id }}" min="0" value="{{ l.qty }}" aria-label="كمية {{ l.product.name }}"></td>
+      <td>{{ l.price|money }}</td><td>{{ l.subtotal|money }}</td>{% endif %}
+      <td><button class="link danger" name="remove" value="{{ l.id }}">حذف</button></td>
+    </tr>{% endfor %}
+  </table></div>
+  <button class="btn ghost" name="action" value="update">تحديث الكميات والأسعار</button>
+  <div class="panel">
+    <p class="price">الإجمالي: {{ s.total|money }} <small>({{ s.pieces }} قطعة)</small></p>
+    <p class="muted">الحد الأدنى: {{ s.min_amount|money }} و{{ s.min_pieces }} قطعة. مصاريف الشحن غير محسوبة.</p>
+    {% for p in s.problems %}<div class="flash warn">{{ p }}</div>{% endfor %}
+    <label>عنوان التسليم<input name="address" value="{{ user.governorate }} - {{ user.address }}"></label>
+    <label>ملاحظات<textarea name="notes" rows="2"></textarea></label>
+    <button class="btn" name="action" value="order">إرسال الطلب</button>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

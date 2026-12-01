@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>المحلات</h2>
+<div class="scroll"><table>
+<tr><th>المحل</th><th>المالك</th><th>الموبايل</th><th>المحافظة</th><th>الحالة</th><th>الطلبات</th><th>المشتريات</th><th></th></tr>
+{% for c in customers %}<tr><td>{{ c.shop_name }}</td><td>{{ c.owner_name }}</td><td><bdi dir="ltr">{{ c.phone }}</bdi></td><td>{{ c.governorate }}</td><td><span class="st st-{{ c.status }}">{{ USER_STATUS[c.status] }}</span></td><td>{{ c.n }}</td><td>{{ c.spent|money }}</td><td><a href="{{ url_for('admin_customer', uid=c.id) }}">إدارة</a></td></tr>
+{% else %}<tr><td colspan="8">لا توجد محلات مسجلة بعد.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

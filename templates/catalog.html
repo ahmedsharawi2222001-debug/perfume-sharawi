@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+{% if not q and not kind %}
+<section class="hero">
+  <div class="words">
+    <h1>رفّ محلك يبدأ من هنا</h1>
+    <p>{% if show_prices %}هذه أسعار الجملة الخاصة بمحلك. اختر الكميات وأرسل طلبك.{% else %}عطور عربية بالجملة لأصحاب المحلات. تظهر الأسعار بعد اعتماد حساب محلك.{% endif %}</p>
+    {% if not user %}<a class="btn gold" href="{{ url_for('register') }}">سجّل محلك</a> <a class="btn line" href="#shelf">تصفح العطور</a>
+    {% else %}<a class="btn gold" href="#shelf">تصفح العطور</a>{% endif %}
+  </div>
+  {% if shelf %}<div class="niches">{% for p in shelf %}
+    <a class="niche" href="#p{{ p.id }}"><img src="{{ url_for('static', filename=p.image) }}" alt="{{ p.name }}"></a>{% endfor %}
+  </div>{% endif %}
+</section>
+{% endif %}
+<div class="toolbar" id="shelf">
+  <h2>العطور</h2>
+  <form class="search" role="search">
+    {% if kind %}<input type="hidden" name="type" value="{{ kind }}">{% endif %}
+    <input name="q" value="{{ q }}" placeholder="ابحث بالاسم أو رقم المنتج" aria-label="بحث">
+    <button class="btn">بحث</button>
+  </form>
+  <nav class="chips" aria-label="النوع">
+    <a href="{{ url_for('catalog', q=q or None) }}" class="{{ 'on' if not kind }}">الكل</a>
+    {% for t in types %}<a href="{{ url_for('catalog', q=q or None, type=t) }}" class="{{ 'on' if t==kind }}">{{ t }}</a>{% endfor %}
+  </nav>
+</div>
+<div class="grid">
+{% for p in products %}
+  <article class="card" id="p{{ p.id }}">
+    <div class="niche">{% if p.image %}<img src="{{ url_for('static', filename=p.image) }}" alt="{{ p.name }}" loading="lazy">{% else %}<span class="muted">لا توجد صورة</span>{% endif %}</div>
+    <div class="body">
+      <h3>{{ p.name }}</h3>
+      <p class="meta"><span>{{ p.type }}</span><span>{{ p.size }}</span></p>
+      <p class="sku"><bdi dir="ltr">{{ p.sku }}</bdi></p>
+      {% if p.description %}<p class="desc">{{ p.description }}</p>{% endif %}
+      {% if show_prices %}
+        <p class="price">{{ p.price|money }} <small>للقطعة</small></p>
+        <ul class="tiers">{% for qty,price in p.tiers %}<li>من {{ qty }} قطعة: <b>{{ price|money }}</b></li>{% endfor %}</ul>
+        <p class="meta"><span>أقل كمية {{ p.min_qty }}</span><span>{% if p.stock %}متاح {{ p.stock }}{% else %}نفد المخزون{% endif %}</span></p>
+        {% if user.role=='shop' and p.stock >= p.min_qty %}
+        <form method="post" action="{{ url_for('cart_add') }}" class="add">
+          <input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="product_id" value="{{ p.id }}">
+          <input type="hidden" name="q" value="{{ q }}"><input type="hidden" name="type" value="{{ kind }}">
+          <input type="number" name="qty" min="{{ p.min_qty }}" max="{{ p.stock }}" value="{{ p.min_qty }}" aria-label="الكمية">
+          <button class="btn">أضف للسلة</button>
+        </form>
+        {% endif %}
+      {% else %}<p class="locked">السعر للمحلات المعتمدة فقط</p>{% endif %}
+    </div>
+  </article>
+{% else %}<p class="muted">لا توجد منتجات مطابقة.</p>{% endfor %}
+</div>
+{% endblock %}
